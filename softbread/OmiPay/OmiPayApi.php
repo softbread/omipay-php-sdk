@@ -78,12 +78,7 @@ class OmiPayApi
      */
     public static function getNonceStr($length = 30)
     {
-        $chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-        $str = "";
-        for ($i = 0; $i < $length; $i++) {
-            $str .= substr($chars, mt_rand(0, strlen($chars) - 1), 1);
-        }
-        return $str;
+        return OmiData::getNonceStrPublic($length);
     }
     
     /**
@@ -108,21 +103,10 @@ class OmiPayApi
             curl_setopt($ch, CURLOPT_PROXYPORT, OmiPayConfig::CURL_PROXY_PORT);
         }
         $url .= '?' . $inputObj->toQueryParameters();
-        // echo '这是get的url链接'.$url;
-        
-        // $url .= '&o_number=05'; 正式通道
-        
-        // echo '<script language="javascript" type="text/javascript">
-        // window.open("'.$url.'");
-        // </script>';
-        
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-        // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, TRUE);
-        // curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);//严格校验
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
         //设置header
         curl_setopt($ch, CURLOPT_HTTPHEADER, ['Accept: application/json']);
         //GET提交方式
@@ -130,9 +114,6 @@ class OmiPayApi
         
         //运行curl
         $data = curl_exec($ch);
-        
-        // echo '输出'.'<br>';
-        // var_dump($data);die;
         
         //返回结果
         if ($data) {
